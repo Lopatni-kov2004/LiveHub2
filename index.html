@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LifeHub">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>LifeHub</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+:root {
+  --bg: #ffffff; --bg-2: #f5f5f7; --card: #ffffff;
+  --text: #111114; --text-2: #6b6b72; --border: rgba(0,0,0,0.09);
+  --accent: #2563eb; --accent-2: #10b981; --danger: #ef4444; --warn: #f59e0b;
+  --radius: 14px; --shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+[data-theme="dark"] {
+  --bg: #0a0a0c; --bg-2: #141418; --card: #141418;
+  --text: #f4f4f6; --text-2: #8a8a92; --border: rgba(255,255,255,0.09);
+  --accent: #4f8ef7; --accent-2: #34d399; --danger: #f87171; --warn: #fbbf24;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0a0c; --bg-2: #141418; --card: #141418;
+    --text: #f4f4f6; --text-2: #8a8a92; --border: rgba(255,255,255,0.09);
+    --accent: #4f8ef7; --accent-2: #34d399; --danger: #f87171; --warn: #fbbf24;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.4;
+  -webkit-font-smoothing: antialiased; min-height: 100dvh; overflow-x: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+input, select, textarea, button { font-family: inherit; font-size: 16px; }
+button { cursor: pointer; border: 0; background: none; color: inherit; }
+h1, h2, h3 { margin: 0; font-weight: 600; }
+#app { padding: 16px 16px calc(76px + env(safe-area-inset-bottom)); max-width: 720px; margin: 0 auto; }
+.page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.card-title { font-size: 13px; color: var(--text-2); font-weight: 500; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.muted { color: var(--text-2); font-size: 13px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 15px; min-height: 44px; transition: opacity 0.15s, transform 0.1s; }
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { background: var(--bg-2); color: var(--text); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.small { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); background: var(--bg-2); }
+.icon-btn:active { opacity: 0.7; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row.between { justify-content: space-between; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+.tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; display: flex; background: var(--bg); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 2px; min-height: 54px; text-decoration: none; color: var(--text-2); font-size: 9.5px; font-weight: 500; letter-spacing: -0.01em; }
+.tab.active { color: var(--accent); }
+.tab svg { width: 20px; height: 20px; }
+
+.radar-wrap { display: flex; flex-direction: column; align-items: center; }
+.radar { width: 100%; max-width: 320px; height: auto; }
+
+.score-badge { padding: 3px 10px; border-radius: 8px; background: var(--bg-2); font-weight: 700; font-size: 13px; }
+.goal-row { padding: 10px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.goal-row:last-child { border-bottom: 0; }
+.goal-row:active { opacity: 0.65; }
+.goal-name { font-weight: 500; font-size: 14px; }
+.goal-val { font-size: 12.5px; color: var(--text-2); }
+.progress-bar { height: 6px; background: var(--bg-2); border-radius: 3px; overflow: hidden; margin: 6px 0 4px; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+
+.task { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.task:last-child { border-bottom: 0; }
+.task-check { flex: 0 0 24px; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; color: transparent; font-size: 14px; }
+.task-check.done { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+.task-body { flex: 1; min-width: 0; }
+.task-title { font-weight: 500; font-size: 15px; }
+.task.done .task-title { text-decoration: line-through; color: var(--text-2); }
+.task-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 11px; color: var(--text-2); }
+.badge { padding: 2px 7px; border-radius: 6px; font-weight: 500; font-size: 10.5px; background: var(--bg-2); }
+.badge.high { background: rgba(239,68,68,0.15); color: var(--danger); }
+.badge.medium { background: rgba(245,158,11,0.15); color: var(--warn); }
+.badge.low { background: rgba(16,185,129,0.15); color: var(--accent-2); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { padding: 7px 12px; border-radius: 8px; background: var(--bg-2); font-size: 13px; font-weight: 500; color: var(--text-2); min-height: 36px; display: inline-flex; align-items: center; }
+.chip.active { background: var(--accent); color: #fff; }
+.kanban { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kanban-col { background: var(--bg-2); border-radius: var(--radius); padding: 10px; min-height: 80px; }
+.kanban-col h4 { font-size: 12px; color: var(--text-2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.kanban-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px; margin-bottom: 6px; font-size: 13px; }
+
+.habit-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.habit-item:last-child { border-bottom: 0; }
+.habit-head { display: flex; align-items: center; gap: 10px; }
+.habit-name { flex: 1; font-weight: 500; }
+.habit-check { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; color: transparent; font-size: 16px; }
+.habit-check.done { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+.habit-stats { display: flex; gap: 12px; font-size: 12px; color: var(--text-2); margin-top: 6px; }
+.habit-stats b { color: var(--text); font-weight: 600; }
+.heatmap { display: grid; grid-template-rows: repeat(7, 11px); grid-auto-flow: column; grid-auto-columns: 11px; gap: 3px; margin-top: 8px; overflow-x: auto; }
+.hm-cell { border-radius: 2px; background: var(--border); }
+.hm-cell.done { background: var(--accent-2); }
+.hm-cell.future { opacity: 0.25; }
+
+.metric-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.metric-name { font-weight: 600; font-size: 16px; }
+.metric-last { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.metric-last .unit { font-size: 13px; color: var(--text-2); font-weight: 500; margin-left: 3px; }
+.chart { width: 100%; height: 120px; display: block; margin-top: 8px; }
+.entry-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.entry-row:last-child { border-bottom: 0; }
+
+.workout-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.workout-item:last-child { border-bottom: 0; }
+.workout-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.workout-type { font-weight: 600; }
+.exercise { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.setting-row:last-child { border-bottom: 0; }
+.setting-label { font-size: 15px; }
+.segmented { display: inline-flex; background: var(--bg-2); border-radius: 9px; padding: 2px; }
+.segmented button { padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-2); min-height: 32px; }
+.segmented button.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+#modal { position: fixed; inset: 0; display: none; z-index: 100; }
+#modal.open { display: block; }
+.modal-bg { position: absolute; inset: 0; background: rgba(0,0,0,0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.modal-card { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); border-radius: 20px 20px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 90dvh; overflow-y: auto; animation: slideUp 0.22s ease; max-width: 720px; margin: 0 auto; }
+@keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.modal-head h3 { font-size: 18px; font-weight: 700; }
+.modal-body label { display: block; margin-bottom: 10px; font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+.modal-body input, .modal-body select, .modal-body textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
+.modal-body textarea { resize: vertical; min-height: 60px; }
+.modal-body input[type="checkbox"] { display: inline-block; width: auto; margin: 0; padding: 0; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+.modal-actions .btn { flex: 1; }
+
+.empty { text-align: center; padding: 32px 16px; color: var(--text-2); font-size: 14px; }
+.dash-card { display: flex; flex-direction: column; gap: 4px; }
+.dash-card .num { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.dash-card .label { font-size: 12px; color: var(--text-2); }
+.section { margin-bottom: 18px; }
+.section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); font-weight: 600; margin-bottom: 8px; padding: 0 2px; }
+.fab-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border-radius: var(--radius); background: var(--bg-2); color: var(--text-2); font-weight: 500; border: 1px dashed var(--border); margin-top: 8px; min-height: 48px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="modal"></div>
+<script>
+'use strict';
+
+const icons = {
+  dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  habits: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2c1 4 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3-1-3 0-5 0-8z"/></svg>',
+  metrics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>',
+  workouts: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10h3v4H3zM18 10h3v4h-3zM6 12h12"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+};
+
+/* ============== STORAGE ============== */
+const STORAGE_KEY = 'lifehub_v1';
+const VERSION = 1;
+
+function loadDB() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const d = JSON.parse(raw); if (d && typeof d === 'object') return d; } } catch (e) {}
+  return null;
+}
+function saveDB() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); } catch (e) {} }
+
+/* ============== HELPERS ============== */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function localISO(d = new Date()) { const y = d.getFullYear(); const m = String(d.getMonth()+1).padStart(2,'0'); const day = String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+function localDateTime(d = new Date()) { const pad = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fmtDateTime(s) { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return s; const today = new Date(); const isToday = localISO(d) === localISO(today); const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1); const isTomorrow = localISO(d) === localISO(tomorrow); const time = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); if (isToday) return 'Сегодня, ' + time; if (isTomorrow) return 'Завтра, ' + time; return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + time; }
+function fmtDate(s) { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return s; return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function num(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+
+/* ============== SPHERES ============== */
+const RADAR_KEYS = ['finances', 'growth', 'health', 'work'];
+const SPHERE_META = {
+  finances: { name: 'Финансы', icon: '💰' },
+  growth: { name: 'Развитие', icon: '📚' },
+  health: { name: 'Здоровье', icon: '❤️' },
+  work: { name: 'Работа', icon: '💼' },
+};
+const RADAR_LABELS = RADAR_KEYS.map(k => SPHERE_META[k].name);
+const RADAR_ANGLES = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+
+function makeDemoSpheres() {
+  return {
+    finances: { goals: [
+      { id: 'f1', name: 'Накопления', unit: '₽', current: 45000, target: 100000, invert: false },
+      { id: 'f2', name: 'Инвестиции', unit: '₽', current: 15000, target: 50000, invert: false },
+      { id: 'f3', name: 'Долг по кредиту', unit: '₽', current: 30000, target: 0, start: 100000, invert: true },
+    ]},
+    growth: { goals: [
+      { id: 'g1', name: 'Английский (уровни)', unit: 'ур.', current: 4, target: 10, invert: false },
+      { id: 'g2', name: 'Прочитано книг', unit: 'шт', current: 3, target: 12, invert: false },
+      { id: 'g3', name: 'Пройдено курсов', unit: 'шт', current: 1, target: 3, invert: false },
+    ]},
+    health: { goals: [
+      { id: 'h1', name: 'Вес', unit: 'кг', current: 78, target: 72, start: 85, invert: true },
+      { id: 'h2', name: 'Тренировок в месяц', unit: 'шт', current: 8, target: 12, invert: false },
+      { id: 'h3', name: 'Шагов в день', unit: 'шаг.', current: 7000, target: 10000, invert: false },
+    ]},
+    work: { goals: [
+      { id: 'w1', name: 'Проектов завершено', unit: 'шт', current: 3, target: 5, invert: false },
+      { id: 'w2', name: 'Доход в месяц', unit: '₽', current: 150000, target: 200000, invert: false },
+      { id: 'w3', name: 'Новых клиентов', unit: 'шт', current: 4, target: 10, invert: false },
+    ]},
+  };
+}
+
+function goalProgress(g) {
+  if (g.invert) {
+    const start = (g.start != null && isFinite(g.start)) ? g.start : g.current;
+    const range = start - g.target;
+    if (range <= 0) return g.current <= g.target ? 100 : 0;
+    const done = start - g.current;
+    return Math.max(0, Math.min(100, (done / range) * 100));
+  }
+  if (!g.target || g.target <= 0) return g.current > 0 ? 100 : 0;
+  return Math.max(0, Math.min(100, (g.current / g.target) * 100));
+}
+
+function sphereScore(key) {
+  const sphere = DB.spheres && DB.spheres[key];
+  if (!sphere || !Array.isArray(sphere.goals) || !sphere.goals.length) return 0;
+  const total = sphere.goals.reduce((s, g) => s + goalProgress(g), 0);
+  return total / sphere.goals.length;
+}
+
+/* ============== DEMO DATA ============== */
+function makeDemo() {
+  const today = new Date();
+  const iso = (off) => { const d = new Date(today); d.setDate(today.getDate() + off); return localISO(d); };
+  const now = localDateTime();
+  const habits = [
+    { id: 'h1', name: 'Вода 2л', goal: { type: 'daily', count: 1 }, history: {} },
+    { id: 'h2', name: 'Чтение 30 мин', goal: { type: 'daily', count: 1 }, history: {} },
+    { id: 'h3', name: 'Тренировка', goal: { type: 'weekly', count: 3 }, history: {} },
+  ];
+  for (let i = 0; i < 30; i++) {
+    if (Math.random() > 0.25) habits[0].history[iso(-i)] = true;
+    if (Math.random() > 0.45) habits[1].history[iso(-i)] = true;
+  }
+  [0, -1, -2, -4, -7, -8, -9].forEach(o => habits[2].history[iso(o)] = true);
+  const metrics = [
+    { id: 'm1', name: 'Вес', unit: 'кг', entries: [] },
+    { id: 'm2', name: 'Рост', unit: 'см', entries: [{ date: iso(0), value: 178 }] },
+  ];
+  for (let i = 14; i >= 0; i -= 2) metrics[0].entries.push({ date: iso(-i), value: Math.round((78 + Math.random()*2 - 1) * 10) / 10 });
+  metrics[0].entries.sort((a,b) => a.date.localeCompare(b.date));
+  return {
+    version: VERSION,
+    settings: { theme: 'auto', units: 'metric' },
+    spheres: makeDemoSpheres(),
+    tasks: [
+      { id: uid(), title: 'Оплатить счёт за интернет', desc: '', category: 'Финансы', priority: 'high', datetime: now, repeat: 'monthly', status: 'pending', createdAt: Date.now() },
+      { id: uid(), title: 'Прочитать главу книги', desc: '30 страниц', category: 'Развитие', priority: 'medium', datetime: now, repeat: 'daily', status: 'done', createdAt: Date.now() },
+      { id: uid(), title: 'Тренировка', desc: '', category: 'Здоровье', priority: 'medium', datetime: now, repeat: 'weekly', status: 'pending', createdAt: Date.now() },
+      { id: uid(), title: 'Позвонить родителям', desc: '', category: 'Работа', priority: 'low', datetime: iso(1) + 'T18:00', repeat: 'none', status: 'pending', createdAt: Date.now() },
+    ],
+    habits, metrics,
+    workouts: [
+      { id: uid(), date: iso(0), type: 'Силовая', duration: 50, exercises: [
+        { name: 'Жим лёжа', sets: 4, reps: 8, weight: 80 },
+        { name: 'Присед', sets: 4, reps: 6, weight: 100 },
+        { name: 'Становая', sets: 3, reps: 5, weight: 120 },
+      ], note: '' },
+      { id: uid(), date: iso(-3), type: 'Кардио', duration: 30, exercises: [{ name: 'Бег', sets: 1, reps: 1, weight: 0 }], note: 'Лёгкий бег' },
+    ],
+  };
+}
+
+/* ============== STATE ============== */
+let DB = loadDB();
+if (!DB) { DB = makeDemo(); saveDB(); }
+if (!DB.settings) DB.settings = { theme: 'auto', units: 'metric' };
+if (!Array.isArray(DB.tasks)) DB.tasks = [];
+if (!Array.isArray(DB.habits)) DB.habits = [];
+if (!Array.isArray(DB.metrics)) DB.metrics = [];
+if (!Array.isArray(DB.workouts)) DB.workouts = [];
+// Migration: create spheres if missing; drop old radar
+if (!DB.spheres) { DB.spheres = makeDemoSpheres(); saveDB(); }
+if (DB.radar) { delete DB.radar; saveDB(); }
+
+let taskFilter = 'all';
+let taskView = 'list';
+let metricSelected = null;
+
+/* ============== THEME ============== */
+function applyTheme() {
+  const t = DB.settings.theme || 'auto';
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+}
+applyTheme();
+
+/* ============== RADAR ============== */
+function radarPoints(vals) {
+  const cx = 150, cy = 150, R = 85;
+  return vals.map((v, i) => {
+    const rad = R * (Math.max(0, Math.min(100, v)) / 100);
+    return [cx + rad * Math.cos(RADAR_ANGLES[i]), cy + rad * Math.sin(RADAR_ANGLES[i])];
+  });
+}
+
+function radarSVG() {
+  const cx = 150, cy = 150, R = 85;
+  const vals = RADAR_KEYS.map(k => sphereScore(k));
+  let rings = '';
+  [25, 50, 75, 100].forEach(g => {
+    const pts = RADAR_ANGLES.map(a => [cx + R*(g/100)*Math.cos(a), cy + R*(g/100)*Math.sin(a)]);
+    rings += `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--border)" stroke-width="1"/>`;
+  });
+  let axes = '';
+  RADAR_ANGLES.forEach(a => { axes += `<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(a)}" y2="${cy+R*Math.sin(a)}" stroke="var(--border)" stroke-width="1"/>`; });
+  const pts = radarPoints(vals);
+  const poly = `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+  let dots = '';
+  pts.forEach(p => { dots += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--accent)"/>`; });
+  let labels = '';
+  RADAR_ANGLES.forEach((a, i) => {
+    const lx = cx + (R + 14) * Math.cos(a);
+    const ly = cy + (R + 14) * Math.sin(a);
+    const anchor = i === 1 ? 'start' : i === 3 ? 'end' : 'middle';
+    const nameY = i === 0 ? ly - 2 : i === 2 ? ly + 14 : ly - 4;
+    labels += `<text x="${lx}" y="${nameY}" text-anchor="${anchor}" font-size="10" fill="var(--text-2)" font-weight="500">${RADAR_LABELS[i]}</text>`;
+    labels += `<text x="${lx}" y="${nameY + 14}" text-anchor="${anchor}" font-size="12" fill="var(--text)" font-weight="700">${Math.round(vals[i])}%</text>`;
+  });
+  return `<svg class="radar" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid meet">${rings}${axes}${poly}${dots}${labels}</svg>`;
+}
+
+/* ============== HABIT LOGIC ============== */
+function habitStreak(h) {
+  if (h.goal.type === 'daily') {
+    const today = new Date(); today.setHours(0,0,0,0);
+    let cur = new Date(today); let streak = 0;
+    if (!h.history[localISO(cur)]) cur.setDate(cur.getDate() - 1);
+    while (h.history[localISO(cur)]) { streak++; cur.setDate(cur.getDate() - 1); }
+    return streak;
+  } else {
+    const goal = h.goal.count || 1;
+    const now = new Date(); now.setHours(0,0,0,0);
+    const day = now.getDay();
+    let ws = new Date(now); ws.setDate(now.getDate() - ((day + 6) % 7));
+    const weekCount = (start) => { let c = 0; for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); if (h.history[localISO(d)]) c++; } return c; };
+    let streak = 0;
+    if (weekCount(ws) < goal) ws.setDate(ws.getDate() - 7);
+    while (weekCount(ws) >= goal) { streak++; ws.setDate(ws.getDate() - 7); }
+    return streak;
+  }
+}
+function habitWeekCount(h) {
+  const now = new Date(); const day = now.getDay();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((day + 6) % 7));
+  let c = 0; for (let i = 0; i < 7; i++) { const d = new Date(monday); d.setDate(monday.getDate() + i); if (h.history[localISO(d)]) c++; }
+  return c;
+}
+function habitHeatmap(h) {
+  const weeks = 12;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(today); start.setDate(start.getDate() - (weeks * 7 - 1));
+  const d = start.getDay(); start.setDate(start.getDate() - ((d + 6) % 7));
+  let html = '<div class="heatmap">';
+  for (let w = 0; w < weeks; w++) for (let i = 0; i < 7; i++) {
+    const day = new Date(start); day.setDate(start.getDate() + w * 7 + i);
+    const iso = localISO(day); const done = h.history[iso]; const future = day > today;
+    html += `<div class="hm-cell ${done ? 'done' : ''} ${future ? 'future' : ''}" title="${iso}"></div>`;
+  }
+  html += '</div>'; return html;
+}
+
+/* ============== METRIC CHART ============== */
+function metricChartSVG(metric) {
+  const W = 320, H = 120, P = 20;
+  const entries = (metric.entries || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+  if (entries.length < 2) return `<div class="muted" style="padding:16px 0;text-align:center">Недостаточно данных для графика</div>`;
+  const values = entries.map(e => e.value);
+  const minV = Math.min(...values); const maxV = Math.max(...values);
+  const range = (maxV - minV) || 1;
+  const xs = entries.map((_, i) => P + (i / (entries.length - 1)) * (W - 2*P));
+  const ys = entries.map(e => H - P - ((e.value - minV) / range) * (H - 2*P));
+  const pts = xs.map((x, i) => [x, ys[i]]);
+  const line = `M ${pts.map(p => p.join(' ')).join(' L ')}`;
+  const area = `${line} L ${xs[xs.length-1]} ${H-P} L ${xs[0]} ${H-P} Z`;
+  let dots = ''; pts.forEach((p, i) => { dots += `<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--accent)"/>`; });
+  const labels = `<text x="${P}" y="${H - 4}" font-size="9" fill="var(--text-2)">${fmtDate(entries[0].date)}</text><text x="${W - P}" y="${H - 4}" text-anchor="end" font-size="9" fill="var(--text-2)">${fmtDate(entries[entries.length-1].date)}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${area}" fill="var(--accent)" fill-opacity="0.12"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labels}</svg>`;
+}
+
+/* ============== ROUTER ============== */
+const routes = { dashboard: renderDashboard, tasks: renderTasks, habits: renderHabits, metrics: renderMetrics, workouts: renderWorkouts, settings: renderSettings };
+function currentRoute() { const h = location.hash.slice(1); return routes[h] ? h : 'dashboard'; }
+function render() {
+  const route = currentRoute();
+  document.getElementById('app').innerHTML = routes[route]();
+  renderTabbar(route);
+}
+function renderTabbar(active) {
+  const items = [
+    ['dashboard', 'Дашборд', icons.dashboard],
+    ['tasks', 'Задачи', icons.tasks],
+    ['habits', 'Привычки', icons.habits],
+    ['metrics', 'Метрики', icons.metrics],
+    ['workouts', 'Тренировки', icons.workouts],
+    ['settings', 'Настройки', icons.settings],
+  ];
+  document.getElementById('tabbar').innerHTML = items.map(([id, label, icon]) => `<a href="#${id}" class="tab ${active === id ? 'active' : ''}" data-tab="${id}">${icon}<span>${label}</span></a>`).join('');
+}
+
+/* ============== DASHBOARD ============== */
+function renderDashboard() {
+  const today = localISO();
+  const todayTasks = DB.tasks.filter(t => t.datetime && t.datetime.slice(0,10) === today && t.status === 'pending');
+  const totalStreak = DB.habits.reduce((s, h) => s + habitStreak(h), 0);
+  const weightMetric = DB.metrics.find(m => (m.name || '').toLowerCase().includes('вес'));
+  let lastWeight = null;
+  if (weightMetric && weightMetric.entries.length) {
+    const e = weightMetric.entries.slice().sort((a,b) => b.date.localeCompare(a.date))[0];
+    lastWeight = { value: e.value, unit: weightMetric.unit, date: e.date };
+  }
+  const lastWorkout = DB.workouts.slice().sort((a,b) => b.date.localeCompare(a.date))[0];
+  const lastWorkoutText = lastWorkout ? (lastWorkout.type + ' · ' + fmtDate(lastWorkout.date)) : '—';
+
+  return `
+    <div class="page-title">Дашборд</div>
+    <div class="card"><div class="radar-wrap">${radarSVG()}</div></div>
+    ${RADAR_KEYS.map(k => sphereSection(k)).join('')}
+    <div class="grid-2">
+      <div class="card dash-card"><div class="label">Задачи на сегодня</div><div class="num">${todayTasks.length}</div></div>
+      <div class="card dash-card"><div class="label">Streak привычек</div><div class="num">${totalStreak}</div></div>
+      <div class="card dash-card"><div class="label">Последний вес</div><div class="num">${lastWeight ? lastWeight.value : '—'}${lastWeight ? `<span style="font-size:12px;color:var(--text-2);font-weight:500"> ${esc(lastWeight.unit)}</span>` : ''}</div></div>
+      <div class="card dash-card"><div class="label">Последняя тренировка</div><div style="font-size:13px;font-weight:600;margin-top:4px">${esc(lastWorkoutText)}</div></div>
+    </div>
+  `;
+}
+
+function sphereSection(key) {
+  const sphere = DB.spheres[key] || { goals: [] };
+  const goals = sphere.goals || [];
+  const score = Math.round(sphereScore(key));
+  return `
+    <div class="card">
+      <div class="row between" style="margin-bottom:8px">
+        <div class="row" style="gap:8px">
+          <span style="font-size:18px">${SPHERE_META[key].icon}</span>
+          <b>${SPHERE_META[key].name}</b>
+        </div>
+        <span class="score-badge">${score}%</span>
+      </div>
+      ${goals.length ? goals.map(g => goalRow(key, g)).join('') : '<div class="muted" style="padding:8px 0">Целей нет — добавьте первую</div>'}
+      <button class="btn ghost small" style="margin-top:10px;width:100%" data-action="add-goal" data-sphere="${key}">+ Добавить цель</button>
+    </div>
+  `;
+}
+
+function goalRow(sphereKey, g) {
+  const pct = Math.round(goalProgress(g));
+  const unit = g.unit ? ' ' + g.unit : '';
+  const valueText = g.invert
+    ? `${g.current} → ${g.target}${unit}`
+    : `${g.current} / ${g.target}${unit}`;
+  return `
+    <div class="goal-row" data-action="edit-goal" data-sphere="${sphereKey}" data-id="${g.id}">
+      <div class="row between">
+        <span class="goal-name">${esc(g.name)}</span>
+        <span class="goal-val">${esc(valueText)}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="row between">
+        <span class="muted" style="font-size:11px">${pct}%${g.invert && g.start != null ? ' · старт ' + g.start : ''}</span>
+        <button class="icon-btn" style="width:26px;height:26px;font-size:12px" data-action="delete-goal" data-sphere="${sphereKey}" data-id="${g.id}" title="Удалить">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ============== TASKS ============== */
+function renderTasks() {
+  const today = localISO(); const now = localDateTime();
+  let list = DB.tasks.slice();
+  if (taskFilter === 'today') list = list.filter(t => t.datetime && t.datetime.slice(0,10) === today);
+  else if (taskFilter === 'overdue') list = list.filter(t => t.status === 'pending' && t.datetime && t.datetime < now);
+  else if (taskFilter === 'done') list = list.filter(t => t.status === 'done');
+  list.sort((a, b) => { if (a.status !== b.status) return a.status === 'done' ? 1 : -1; return (a.datetime || '').localeCompare(b.datetime || ''); });
+  const filters = [['all', 'Все'], ['today', 'Сегодня'], ['overdue', 'Просрочено'], ['done', 'Выполнено']];
+  let body = '';
+  if (taskView === 'kanban') {
+    const active = list.filter(t => t.status !== 'done');
+    const done = list.filter(t => t.status === 'done');
+    body = `<div class="kanban"><div class="kanban-col"><h4>Активные (${active.length})</h4>${active.length ? active.map(taskKanbanItem).join('') : '<div class="muted" style="font-size:12px">Пусто</div>'}</div><div class="kanban-col"><h4>Готово (${done.length})</h4>${done.length ? done.map(taskKanbanItem).join('') : '<div class="muted" style="font-size:12px">Пусто</div>'}</div></div>`;
+  } else body = list.length ? list.map(taskListItem).join('') : '<div class="empty">Задач нет</div>';
+  return `
+    <div class="page-title">Задачи<div class="segmented"><button class="${taskView === 'list' ? 'active' : ''}" data-action="set-view" data-view="list">Список</button><button class="${taskView === 'kanban' ? 'active' : ''}" data-action="set-view" data-view="kanban">Канбан</button></div></div>
+    <div class="chips">${filters.map(([k, l]) => `<button class="chip ${taskFilter === k ? 'active' : ''}" data-action="set-filter" data-filter="${k}">${l}</button>`).join('')}</div>
+    <div class="card" style="padding: 4px 14px;">${body}</div>
+    <button class="fab-add" data-action="add-task">+ Добавить задачу</button>
+  `;
+}
+function taskListItem(t) {
+  const prioClass = t.priority || 'medium';
+  const prioLabel = { low: 'Низкий', medium: 'Средний', high: 'Высокий' }[prioClass] || '';
+  return `<div class="task ${t.status === 'done' ? 'done' : ''}"><button class="task-check ${t.status === 'done' ? 'done' : ''}" data-action="toggle-task" data-id="${t.id}">✓</button><div class="task-body" data-action="edit-task" data-id="${t.id}"><div class="task-title">${esc(t.title)}</div><div class="task-meta">${t.datetime ? `<span>${fmtDateTime(t.datetime)}</span>` : ''}${t.category ? `<span class="badge">${esc(t.category)}</span>` : ''}${t.priority ? `<span class="badge ${prioClass}">${prioLabel}</span>` : ''}${t.repeat && t.repeat !== 'none' ? `<span class="badge">↻</span>` : ''}</div></div><button class="icon-btn" data-action="delete-task" data-id="${t.id}" title="Удалить">🗑</button></div>`;
+}
+function taskKanbanItem(t) { return `<div class="kanban-item" data-action="edit-task" data-id="${t.id}"><div style="font-weight:500">${esc(t.title)}</div>${t.datetime ? `<div class="muted" style="font-size:11px;margin-top:2px">${fmtDateTime(t.datetime)}</div>` : ''}</div>`; }
+
+/* ============== HABITS ============== */
+function renderHabits() {
+  const today = localISO();
+  const items = DB.habits.map(h => {
+    const done = !!h.history[today];
+    const streak = habitStreak(h);
+    const weekCount = habitWeekCount(h);
+    const goalText = h.goal.type === 'daily' ? 'Ежедневно' : `${h.goal.count} раз в неделю`;
+    return `<div class="habit-item"><div class="habit-head"><div class="habit-name">${esc(h.name)}</div><button class="habit-check ${done ? 'done' : ''}" data-action="toggle-habit" data-id="${h.id}">✓</button></div><div class="habit-stats"><span>🔥 <b>${streak}</b> streak</span><span>📅 <b>${weekCount}/7</b> за неделю</span><span>🎯 ${goalText}</span></div>${habitHeatmap(h)}<div class="row" style="margin-top:8px"><button class="btn ghost small" data-action="edit-habit" data-id="${h.id}">Изменить</button><button class="btn ghost small" data-action="delete-habit" data-id="${h.id}">Удалить</button></div></div>`;
+  }).join('');
+  return `<div class="page-title">Привычки</div><div class="card">${items || '<div class="empty">Привычек нет</div>'}</div><button class="fab-add" data-action="add-habit">+ Добавить привычку</button>`;
+}
+
+/* ============== METRICS ============== */
+function renderMetrics() {
+  if (!metricSelected && DB.metrics.length) metricSelected = DB.metrics[0].id;
+  const selected = DB.metrics.find(m => m.id === metricSelected) || DB.metrics[0];
+  const list = DB.metrics.map(m => {
+    const last = m.entries && m.entries.length ? m.entries.slice().sort((a,b) => b.date.localeCompare(a.date))[0] : null;
+    return `<div class="card metric-card" data-action="select-metric" data-id="${m.id}" style="cursor:pointer;${m.id === metricSelected ? 'border-color:var(--accent)' : ''}"><div class="metric-head"><div class="metric-name">${esc(m.name)}</div><button class="icon-btn" data-action="delete-metric" data-id="${m.id}" title="Удалить">🗑</button></div><div class="metric-last">${last ? last.value : '—'}<span class="unit">${esc(m.unit || '')}</span></div>${last ? `<div class="muted">${fmtDate(last.date)}</div>` : ''}</div>`;
+  }).join('');
+  let detail = '';
+  if (selected) {
+    const entries = (selected.entries || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+    detail = `<div class="section-title">${esc(selected.name)} — история</div><div class="card">${metricChartSVG(selected)}<button class="btn primary" style="width:100%;margin-top:10px" data-action="add-metric-entry" data-id="${selected.id}">+ Добавить значение</button><div style="margin-top:12px">${entries.length ? entries.map((e, idx) => `<div class="entry-row"><span>${fmtDate(e.date)}</span><span class="row"><b>${e.value} ${esc(selected.unit || '')}</b><button class="icon-btn" style="width:28px;height:28px" data-action="delete-metric-entry" data-id="${selected.id}" data-idx="${idx}" title="Удалить">✕</button></span></div>`).join('') : '<div class="muted" style="text-align:center;padding:12px">Записей пока нет</div>'}</div></div>`;
+  }
+  return `<div class="page-title">Метрики</div><div class="section"><div class="section-title">Показатели</div>${list || '<div class="empty">Метрик нет</div>'}</div>${detail}<button class="fab-add" data-action="add-metric">+ Добавить показатель</button>`;
+}
+
+/* ============== WORKOUTS ============== */
+function renderWorkouts() {
+  const sorted = DB.workouts.slice().sort((a,b) => b.date.localeCompare(a.date));
+  const total = DB.workouts.length;
+  const totalMin = DB.workouts.reduce((s, w) => s + (Number(w.duration) || 0), 0);
+  const thisMonth = DB.workouts.filter(w => w.date && w.date.slice(0,7) === localISO().slice(0,7)).length;
+  const list = sorted.map(w => `<div class="workout-item"><div class="workout-head"><div class="workout-type">${esc(w.type || 'Тренировка')}</div><div class="row"><span class="muted">${fmtDate(w.date)}</span><button class="icon-btn" data-action="edit-workout" data-id="${w.id}">✏️</button><button class="icon-btn" data-action="delete-workout" data-id="${w.id}">🗑</button></div></div><div class="muted" style="margin-top:2px">${w.duration || 0} мин${w.note ? ' · ' + esc(w.note) : ''}</div>${(w.exercises || []).length ? (w.exercises || []).map(ex => `<div class="exercise">• ${esc(ex.name)}: ${ex.sets}×${ex.reps}${ex.weight ? ', ' + ex.weight + ' кг' : ''}</div>`).join('') : ''}</div>`).join('');
+  return `<div class="page-title">Тренировки</div><div class="grid-4" style="margin-bottom:12px"><div class="card dash-card" style="padding:10px"><div class="label">Всего</div><div class="num" style="font-size:18px">${total}</div></div><div class="card dash-card" style="padding:10px"><div class="label">Минут</div><div class="num" style="font-size:18px">${totalMin}</div></div><div class="card dash-card" style="padding:10px"><div class="label">Месяц</div><div class="num" style="font-size:18px">${thisMonth}</div></div></div><div class="card">${list || '<div class="empty">Тренировок нет</div>'}</div><button class="fab-add" data-action="add-workout">+ Добавить тренировку</button>`;
+}
+
+/* ============== SETTINGS ============== */
+function renderSettings() {
+  const theme = DB.settings.theme || 'auto';
+  const units = DB.settings.units || 'metric';
+  return `
+    <div class="page-title">Настройки</div>
+    <div class="card">
+      <div class="setting-row"><div class="setting-label">Тема</div><div class="segmented"><button class="${theme === 'auto' ? 'active' : ''}" data-action="theme" data-value="auto">Авто</button><button class="${theme === 'light' ? 'active' : ''}" data-action="theme" data-value="light">Светлая</button><button class="${theme === 'dark' ? 'active' : ''}" data-action="theme" data-value="dark">Тёмная</button></div></div>
+      <div class="setting-row"><div class="setting-label">Единицы</div><div class="segmented"><button class="${units === 'metric' ? 'active' : ''}" data-action="units" data-value="metric">Метрические</button><button class="${units === 'imperial' ? 'active' : ''}" data-action="units" data-value="imperial">Имперские</button></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Данные</div>
+      <button class="btn ghost" style="width:100%;margin-bottom:8px" data-action="export">Экспорт JSON</button>
+      <button class="btn ghost" style="width:100%;margin-bottom:8px" data-action="import">Импорт JSON</button>
+      <button class="btn danger" style="width:100%" data-action="reset">Сбросить всё</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Установка на iPhone</div>
+      <div style="font-size:14px;line-height:1.6">1. Открой сайт в <b>Safari</b><br>2. Нажми <b>«Поделиться»</b><br>3. Выбери <b>«На экран “Домой”»</b><br>4. Нажми <b>«Добавить»</b></div>
+    </div>
+    <div class="muted" style="text-align:center;padding:12px 0">LifeHub v1 · данные хранятся локально</div>
+  `;
+}
+
+/* ============== MODAL ============== */
+function openModal(title, body, onSave) {
+  const root = document.getElementById('modal');
+  root.innerHTML = `<div class="modal-bg" data-action="close-modal"></div><div class="modal-card"><div class="modal-head"><h3>${esc(title)}</h3><button type="button" class="icon-btn" data-action="close-modal">✕</button></div><form id="modal-form"><div class="modal-body">${body}</div><div class="modal-actions"><button type="button" class="btn ghost" data-action="close-modal">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div></form></div>`;
+  root.classList.add('open');
+  root.querySelector('#modal-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const result = onSave(fd);
+    if (result !== false) closeModal();
+  });
+}
+function closeModal() { const root = document.getElementById('modal'); root.classList.remove('open'); root.innerHTML = ''; }
+
+/* ============== FORMS ============== */
+function goalForm(g = {}) {
+  return `
+    <label>Название<input name="name" required value="${esc(g.name || '')}" autocomplete="off"></label>
+    <label>Единица измерения<input name="unit" value="${esc(g.unit || '')}" placeholder="₽, кг, шт, ур."></label>
+    <div class="grid-2">
+      <label>Текущее<input type="number" step="any" name="current" required value="${g.current != null ? g.current : ''}"></label>
+      <label>Целевое<input type="number" step="any" name="target" required value="${g.target != null ? g.target : ''}"></label>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:10px">
+      <input type="checkbox" name="invert" ${g.invert ? 'checked' : ''}>
+      <span>Меньше — лучше (вес, долг, расходы)</span>
+    </label>
+    <label>Стартовое значение (для «меньше — лучше»)<input type="number" step="any" name="start" value="${g.start != null ? g.start : ''}" placeholder="Например, 85"></label>
+  `;
+}
+
+function taskForm(t = {}) {
+  const v = { title: t.title || '', desc: t.desc || '', category: t.category || 'Работа', priority: t.priority || 'medium', datetime: t.datetime || localDateTime(), repeat: t.repeat || 'none' };
+  const cats = ['Финансы', 'Развитие', 'Здоровье', 'Работа', 'Другое'];
+  return `<label>Название<input name="title" required value="${esc(v.title)}" autocomplete="off"></label><label>Описание<textarea name="desc" rows="2">${esc(v.desc)}</textarea></label><label>Категория<select name="category">${cats.map(c => `<option ${c === v.category ? 'selected' : ''}>${c}</option>`).join('')}</select></label><label>Приоритет<select name="priority"><option value="low" ${v.priority === 'low' ? 'selected' : ''}>Низкий</option><option value="medium" ${v.priority === 'medium' ? 'selected' : ''}>Средний</option><option value="high" ${v.priority === 'high' ? 'selected' : ''}>Высокий</option></select></label><label>Дата и время<input type="datetime-local" name="datetime" value="${v.datetime}"></label><label>Повтор<select name="repeat"><option value="none" ${v.repeat === 'none' ? 'selected' : ''}>Нет</option><option value="daily" ${v.repeat === 'daily' ? 'selected' : ''}>Ежедневно</option><option value="weekly" ${v.repeat === 'weekly' ? 'selected' : ''}>Еженедельно</option><option value="monthly" ${v.repeat === 'monthly' ? 'selected' : ''}>Ежемесячно</option></select></label>`;
+}
+function habitForm(h = {}) { const v = { name: h.name || '', type: h.goal?.type || 'daily', count: h.goal?.count || 1 }; return `<label>Название<input name="name" required value="${esc(v.name)}" autocomplete="off"></label><label>Цель<select name="type"><option value="daily" ${v.type === 'daily' ? 'selected' : ''}>Ежедневно</option><option value="weekly" ${v.type === 'weekly' ? 'selected' : ''}>Несколько раз в неделю</option></select></label><label>Количество раз в неделю<input type="number" name="count" min="1" max="7" value="${v.count}"></label>`; }
+function metricForm(m = {}) { return `<label>Название<input name="name" required value="${esc(m.name || '')}" autocomplete="off"></label><label>Единица измерения<input name="unit" value="${esc(m.unit || '')}" placeholder="кг, см, км..."></label>`; }
+function metricEntryForm(m) { return `<label>Дата<input type="date" name="date" value="${localISO()}"></label><label>Значение (${esc(m.unit || '')})<input type="number" step="0.1" name="value" required></label>`; }
+function workoutForm(w = {}) {
+  const v = { date: w.date || localISO(), type: w.type || 'Силовая', duration: w.duration || 45, note: w.note || '', exercises: w.exercises || [] };
+  const exText = v.exercises.map(e => `${e.name}|${e.sets}|${e.reps}|${e.weight || 0}`).join('\n');
+  return `<label>Дата<input type="date" name="date" value="${v.date}"></label><label>Тип<select name="type">${['Силовая', 'Кардио', 'Растяжка', 'Игровая', 'Другое'].map(t => `<option ${t === v.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Длительность (мин)<input type="number" name="duration" min="0" value="${v.duration}"></label><label>Упражнения (Название|Подходы|Повторы|Вес)<textarea name="exercises" rows="4" placeholder="Жим лёжа|4|8|80">${esc(exText)}</textarea></label><label>Заметка<textarea name="note" rows="2">${esc(v.note)}</textarea></label>`;
+}
+function parseExercises(text) { return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(line => { const [name, sets, reps, weight] = line.split('|').map(s => (s || '').trim()); return { name: name || 'Упражнение', sets: num(sets) || 1, reps: num(reps) || 1, weight: num(weight) || 0 }; }); }
+
+/* ============== ACTIONS ============== */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  switch (action) {
+    case 'close-modal': closeModal(); return;
+    case 'set-view': taskView = el.dataset.view; render(); return;
+    case 'set-filter': taskFilter = el.dataset.filter; render(); return;
+
+    case 'toggle-task': { const t = DB.tasks.find(x => x.id === el.dataset.id); if (t) { t.status = t.status === 'done' ? 'pending' : 'done'; saveDB(); render(); } return; }
+    case 'delete-task': { if (!confirm('Удалить задачу?')) return; DB.tasks = DB.tasks.filter(x => x.id !== el.dataset.id); saveDB(); render(); return; }
+    case 'add-task': { openModal('Новая задача', taskForm(), fd => { const d = Object.fromEntries(fd); DB.tasks.push({ id: uid(), title: d.title.trim(), desc: (d.desc || '').trim(), category: d.category, priority: d.priority, datetime: d.datetime || '', repeat: d.repeat || 'none', status: 'pending', createdAt: Date.now() }); saveDB(); render(); }); return; }
+    case 'edit-task': { const t = DB.tasks.find(x => x.id === el.dataset.id); if (!t) return; openModal('Редактировать задачу', taskForm(t) + `<label>Статус<select name="status"><option value="pending" ${t.status !== 'done' ? 'selected' : ''}>Активна</option><option value="done" ${t.status === 'done' ? 'selected' : ''}>Выполнена</option></select></label>`, fd => { const d = Object.fromEntries(fd); t.title = d.title.trim(); t.desc = (d.desc || '').trim(); t.category = d.category; t.priority = d.priority; t.datetime = d.datetime || ''; t.repeat = d.repeat; t.status = d.status; saveDB(); render(); }); return; }
+
+    case 'toggle-habit': { const h = DB.habits.find(x => x.id === el.dataset.id); if (!h) return; const today = localISO(); if (h.history[today]) delete h.history[today]; else h.history[today] = true; saveDB(); render(); return; }
+    case 'delete-habit': { if (!confirm('Удалить привычку?')) return; DB.habits = DB.habits.filter(x => x.id !== el.dataset.id); saveDB(); render(); return; }
+    case 'add-habit': { openModal('Новая привычка', habitForm(), fd => { const d = Object.fromEntries(fd); DB.habits.push({ id: uid(), name: d.name.trim(), goal: { type: d.type, count: Math.max(1, Math.min(7, num(d.count) || 1)) }, history: {} }); saveDB(); render(); }); return; }
+    case 'edit-habit': { const h = DB.habits.find(x => x.id === el.dataset.id); if (!h) return; openModal('Редактировать привычку', habitForm(h), fd => { const d = Object.fromEntries(fd); h.name = d.name.trim(); h.goal = { type: d.type, count: Math.max(1, Math.min(7, num(d.count) || 1)) }; saveDB(); render(); }); return; }
+
+    case 'select-metric': metricSelected = el.dataset.id; render(); return;
+    case 'add-metric': { openModal('Новый показатель', metricForm(), fd => { const d = Object.fromEntries(fd); const m = { id: uid(), name: d.name.trim(), unit: (d.unit || '').trim(), entries: [] }; DB.metrics.push(m); metricSelected = m.id; saveDB(); render(); }); return; }
+    case 'delete-metric': { if (!confirm('Удалить показатель и все его записи?')) return; DB.metrics = DB.metrics.filter(x => x.id !== el.dataset.id); if (metricSelected === el.dataset.id) metricSelected = DB.metrics.length ? DB.metrics[0].id : null; saveDB(); render(); return; }
+    case 'add-metric-entry': { const m = DB.metrics.find(x => x.id === el.dataset.id); if (!m) return; openModal('Добавить значение', metricEntryForm(m), fd => { const d = Object.fromEntries(fd); if (!d.value) return false; m.entries.push({ date: d.date, value: num(d.value) }); saveDB(); render(); }); return; }
+    case 'delete-metric-entry': { const m = DB.metrics.find(x => x.id === el.dataset.id); if (!m) return; const idx = Number(el.dataset.idx); const sorted = m.entries.slice().sort((a,b) => b.date.localeCompare(a.date)); const target = sorted[idx]; if (target) { const i = m.entries.indexOf(target); if (i >= 0) m.entries.splice(i, 1); } saveDB(); render(); return; }
+
+    case 'add-workout': { openModal('Новая тренировка', workoutForm(), fd => { const d = Object.fromEntries(fd); DB.workouts.push({ id: uid(), date: d.date, type: d.type, duration: num(d.duration), exercises: parseExercises(d.exercises), note: (d.note || '').trim() }); saveDB(); render(); }); return; }
+    case 'edit-workout': { const w = DB.workouts.find(x => x.id === el.dataset.id); if (!w) return; openModal('Редактировать тренировку', workoutForm(w), fd => { const d = Object.fromEntries(fd); w.date = d.date; w.type = d.type; w.duration = num(d.duration); w.exercises = parseExercises(d.exercises); w.note = (d.note || '').trim(); saveDB(); render(); }); return; }
+    case 'delete-workout': { if (!confirm('Удалить тренировку?')) return; DB.workouts = DB.workouts.filter(x => x.id !== el.dataset.id); saveDB(); render(); return; }
+
+    /* ===== GOALS ===== */
+    case 'add-goal': {
+      const sphereKey = el.dataset.sphere;
+      if (!DB.spheres[sphereKey]) DB.spheres[sphereKey] = { goals: [] };
+      openModal('Новая цель — ' + SPHERE_META[sphereKey].name, goalForm(), fd => {
+        const d = Object.fromEntries(fd);
+        const g = { id: uid(), name: d.name.trim(), unit: (d.unit || '').trim(), current: num(d.current), target: num(d.target), invert: !!d.invert };
+        if (d.start !== '' && d.start != null) g.start = num(d.start);
+        if (g.invert && g.start == null) g.start = g.current;
+        DB.spheres[sphereKey].goals.push(g);
+        saveDB(); render();
+      });
+      return;
+    }
+    case 'edit-goal': {
+      const sphereKey = el.dataset.sphere;
+      const g = DB.spheres[sphereKey]?.goals?.find(x => x.id === el.dataset.id);
+      if (!g) return;
+      openModal('Редактировать цель — ' + SPHERE_META[sphereKey].name, goalForm(g), fd => {
+        const d = Object.fromEntries(fd);
+        g.name = d.name.trim();
+        g.unit = (d.unit || '').trim();
+        g.current = num(d.current);
+        g.target = num(d.target);
+        g.invert = !!d.invert;
+        if (d.start !== '' && d.start != null) g.start = num(d.start); else delete g.start;
+        if (g.invert && g.start == null) g.start = g.current;
+        saveDB(); render();
+      });
+      return;
+    }
+    case 'delete-goal': {
+      const sphereKey = el.dataset.sphere;
+      if (!confirm('Удалить цель?')) return;
+      DB.spheres[sphereKey].goals = DB.spheres[sphereKey].goals.filter(x => x.id !== el.dataset.id);
+      saveDB(); render();
+      return;
+    }
+
+    case 'theme': { DB.settings.theme = el.dataset.value; saveDB(); applyTheme(); render(); return; }
+    case 'units': { DB.settings.units = el.dataset.value; saveDB(); render(); return; }
+
+    case 'export': {
+      const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'lifehub-backup-' + localISO() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+    case 'import': {
+      const input = document.createElement('input'); input.type = 'file'; input.accept = 'application/json,.json';
+      input.onchange = () => {
+        const file = input.files && input.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!data || typeof data !== 'object' || !Array.isArray(data.tasks)) throw new Error('Неверный формат файла');
+            DB = data;
+            if (!DB.settings) DB.settings = { theme: 'auto', units: 'metric' };
+            if (!DB.spheres) DB.spheres = makeDemoSpheres();
+            if (!Array.isArray(DB.habits)) DB.habits = [];
+            if (!Array.isArray(DB.metrics)) DB.metrics = [];
+            if (!Array.isArray(DB.workouts)) DB.workouts = [];
+            saveDB(); applyTheme(); render(); alert('Данные импортированы');
+          } catch (err) { alert('Ошибка импорта: ' + err.message); }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+      return;
+    }
+    case 'reset': {
+      if (!confirm('Сбросить все данные? Действие необратимо.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      DB = makeDemo(); saveDB(); applyTheme(); render();
+      return;
+    }
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', render);
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+
+render();
+</script>
+</body>
+</html>
